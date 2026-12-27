@@ -35,7 +35,10 @@ export default app;
 
 ## Env (component, declared in convex.config.ts)
 
-- `ZSIGN_API_KEY` (required) — `zs_live_…`/`zs_test_…` org key.
+- `ZSIGN_API_KEY` (required) — `zs_live_…`/`zs_test_…` org key. Use a Read &
+  write key: dashboard keys default to Read-only, and a Read-only key gets 403
+  `insufficient_scope` on `send`. Create one at
+  https://zsign.io/settings/api-keys.
 - `ZSIGN_API_BASE_URL` (optional) — defaults to `https://zsign.io`. An origin;
   a trailing `/api` or `/api/v1` (as the zSign API docs write it) is stripped.
 - `ZSIGN_WEBHOOK_SECRET` (optional) — `whsec_…`; required to verify webhook

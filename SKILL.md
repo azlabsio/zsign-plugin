@@ -46,7 +46,10 @@ above, then `npx convex env set ZSIGN_API_KEY …` and `npx convex dev` once.
 ## Required authorization
 
 - `ZSIGN_API_KEY` — org API key (`zs_live_…` / `zs_test_…`). Every send is a
-  real operation that can consume a credit on the zSign account.
+  real operation that can consume a credit on the zSign account. Use a Read &
+  write key: dashboard keys default to Read-only, and a Read-only key gets 403
+  `insufficient_scope` on `send`. Create one at
+  https://zsign.io/settings/api-keys.
 - `ZSIGN_WEBHOOK_SECRET` — `whsec_…` from `POST /api/webhooks` on the zSign
   deployment. Required to verify webhook signatures.
 
