@@ -922,11 +922,15 @@
       "title": "Revise Envelope"
     },
     {
-      "name": "delete_draft",
-      "title": "Delete Draft",
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Delete Draft"
+      },
       "description": "Delete an unsent Draft entirely: the envelope, its documents, and the\n    stored PDF bytes. Wraps DELETE /api/v1/documents/drafts/{document_id}.\n    Use when a draft is abandoned -- there is no archive. Sent and completed\n    envelopes cannot be deleted (use void_envelope on a live send instead);\n    on one of those this returns the same 404 as a draft that never existed.\n    Requires `Authorization: Bearer zs_...`.",
       "inputSchema": {
-        "type": "object",
         "properties": {
           "document_id": {
             "title": "Document Id",
@@ -936,10 +940,11 @@
         "required": [
           "document_id"
         ],
+        "type": "object",
         "title": "delete_draftArguments"
       },
+      "name": "delete_draft",
       "outputSchema": {
-        "type": "object",
         "properties": {
           "result": {
             "title": "Result",
@@ -949,14 +954,10 @@
         "required": [
           "result"
         ],
+        "type": "object",
         "title": "delete_draftOutput"
       },
-      "annotations": {
-        "title": "Delete Draft",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true
-      }
+      "title": "Delete Draft"
     },
     {
       "annotations": {
@@ -1228,11 +1229,12 @@
     {
       "annotations": {
         "destructiveHint": true,
-        "idempotentHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
         "readOnlyHint": false,
         "title": "Get Signing Links"
       },
-      "description": "Fetch recipient signing URLs for an already-sent envelope without\n    sending again. Output is the same `signing_urls` shape\n    send_envelope / send_draft / send_from_template return:\n    [{recipient_email, recipient_name, signing_url, token}].\n\n    Each signing_url / token authenticates as that recipient on\n    /sign/{token}, so this tool requires envelopes:send (same class as\n    send / remind), not envelopes:read.\n\n    These URLs are the ordinary agent-link. They are valid iframe\n    `signingUrl` values for `@zsign/embed` / `@zsign/react`. This tool\n    does not mint a second URL scheme and does not replace agent-link as\n    the default. Optional recipient_email keeps one recipient. Requires\n    `Authorization: Bearer zs_...`.",
+      "description": "Fetch recipient signing URLs for an already-sent envelope without\n    sending again. Output is the same `signing_urls` shape\n    send_envelope / send_draft / send_from_template return:\n    [{recipient_email, recipient_name, signing_url, token}].\n\n    Each signing_url / token authenticates as that recipient on\n    /sign/{token}, so this tool requires the envelopes:links scope, which an\n    OAuth connection gets only by asking for it. Read-write API keys hold it.\n\n    These URLs are the ordinary agent-link. They are valid iframe\n    `signingUrl` values for `@zsign/embed` / `@zsign/react`. This tool\n    does not mint a second URL scheme and does not replace agent-link as\n    the default. Optional recipient_email keeps one recipient. Requires\n    `Authorization: Bearer zs_...`.",
       "inputSchema": {
         "properties": {
           "document_id": {
@@ -1330,7 +1332,7 @@
         "readOnlyHint": false,
         "title": "Correct Recipient Email"
       },
-      "description": "Correct the email of an unsigned recipient on an in-flight envelope.\n\n    Wraps POST /api/v1/documents/{document_id}/recipients/{recipient_id}/email.\n    Same recipient_id; the signing credential rotates to the new address and\n    the previous address is notified — does not void, so signatures already\n    collected from other recipients stay valid. Refuses a recipient who has\n    already signed (409 recipient_already_signed) and an envelope that is\n    voided, completed, declined, or expired. Sends a fresh invite when the\n    envelope was sent with invites enabled. Later remind_envelope calls go\n    to the new address. Requires `Authorization: Bearer zs_...`.\n    ",
+      "description": "Correct the email of an unsigned recipient on an in-flight envelope.\n\n    The account owner must confirm the change. When the client can show a\n    question (elicitation), zSign asks the owner first; Cancel changes\n    nothing. Any other client changes nothing: the result has status pending_owner_action\n    and dashboard_url, where the owner makes the change. Do not report the\n    address as changed until the result says so.\n\n    A confirmed change keeps the recipient_id, moves the signing link to the\n    new address and notifies the previous one. It does not void, so\n    signatures already collected from other recipients stay valid. Refuses a\n    recipient who has already signed (409 recipient_already_signed) and an\n    envelope that is voided, completed, declined, or expired. Sends a fresh\n    invite when the envelope was sent with invites enabled. Later\n    remind_envelope calls go to the new address. Requires\n    `Authorization: Bearer zs_...`.\n    ",
       "inputSchema": {
         "properties": {
           "document_id": {
@@ -1586,10 +1588,11 @@
       "annotations": {
         "destructiveHint": true,
         "idempotentHint": false,
+        "openWorldHint": true,
         "readOnlyHint": false,
         "title": "Reply to Comment"
       },
-      "description": "Post an agent-authored reply to an existing comment thread. Use\n    comment_id from list_comments (threads[].id), not the document ID, and\n    supply nonblank text up to 1,000 characters after trimming. The thread\n    must be writable and comments must be enabled. Replying reopens a\n    resolved thread, may notify the signer, and returns the new reply ID.\n    Use resolve_comment to change resolution without posting a message.\n    Requires envelopes:send access.",
+      "description": "Post an agent-authored reply to an existing comment thread. Use\n    comment_id from list_comments (threads[].id), not the document ID, and\n    supply nonblank text up to 1,000 characters after trimming. The thread\n    must be writable and comments must be enabled. Replying reopens a\n    resolved thread, may notify the signer, and returns the new reply ID.\n    Use resolve_comment to change resolution without posting a message.\n    Text containing a signing link or signing token is refused\n    (reply_contains_signing_link). When the client supports elicitation,\n    zSign asks the owner to confirm first; Cancel posts nothing.\n    Requires envelopes:send access.",
       "inputSchema": {
         "properties": {
           "comment_id": {
